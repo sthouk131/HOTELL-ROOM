@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAN COFFEE &bull; Point of Sale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="max-w-7xl mx-auto px-2 sm:px-4 py-3 sm:py-4 space-y-3">
+    <!-- ===== HEADER: SHOP IDENTITY, ORDER TYPE, QUICK ACTIONS ===== -->
+    <header class="bg-[#1f2731] border border-slate-700 rounded-2xl px-3 sm:px-4 py-2.5 shadow-xl flex items-center justify-between gap-2 flex-wrap">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="display-shop-name" class="font-black text-base sm:text-xl tracking-wide text-amber-300 leading-none truncate">
+            MAN COFFEE
+          </h1>
+          <button onclick="cycleOrderType()" id="order-type-pill" class="pos-key key-blue px-2.5 py-1 rounded-lg font-black text-[11px] sm:text-xs">
+            DINE-IN
+          </button>
+        </div>
+        <div id="display-shop-sub" class="text-[11px] sm:text-xs text-slate-300 font-semibold truncate mt-0.5">
+          ហាងកាហ្វេ អារ៉ាប៊ីកា &bull; <span id="display-fx-header" class="text-amber-300 mono">$1 = 4,000 ៛</span>
+        </div>
+      </div>
+
+      <!-- Right: One-Tap Logo Upload, Sales, Manager, New Order -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button onclick="triggerQuickLogoUpload()" class="pos-key key-amber px-2.5 sm:px-3 py-2 rounded-xl font-black text-xs flex items-center gap-1">
+          <span>📷</span>
+          <span>Logo</span>
+        </button>
+        <input id="quick-logo-input" type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden" />
+
+        <button onclick="openModalWithTab('manager-modal', 'sales')" class="pos-key key-latte px-2.5 sm:px-3 py-2 rounded-xl font-black text-xs flex items-center gap-1">
+          <span>📊</span>
+          <span>Sales (<span id="header-sales-count">0</span>)</span>
+        </button>
+
+        <button onclick="openModalWithTab('manager-modal', 'shop')" class="pos-key key-slate px-2.5 sm:px-3 py-2 rounded-xl font-black text-xs flex items-center gap-1">
+          <span>⚙️</span>
+          <span>Manager</span>
+        </button>
+
+        <button onclick="resetCurrentTicket()" class="pos-key key-emerald px-2.5 sm:px-3 py-2 rounded-xl font-black text-xs">
+          + New
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+      <!-- ===== LEFT / MAIN PANEL (7 COLS): CATEGORY FILTER, MODIFIERS & ONE-TAP DRINK GRID ===== -->
+      <section class="lg:col-span-7 bg-[#252d38] border border-slate-700 rounded-2xl p-2.5 sm:p-3.5 shadow-xl space-y-3">
+        <!-- Category Tabs -->
+        <div id="category-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Optional Quick Modifiers (Default is already Regular + Normal Ice + 100% Sweet) -->
+        <div class="bg-[#192028] border border-slate-700 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-amber-300">
+              Modifiers <span class="text-slate-400 font-semibold">(Default: Regular &bull; Normal Ice &bull; 100% Sweet)</span>
+            </span>
+            <span id="modifier-target-label" class="text-sky-300 font-bold truncate max-w-[180px] sm:max-w-[240px]">
+              Next / Selected Drink
+            </span>
+          </div>
+
+          <!-- Size Row -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="mod-btn-size-Regular" onclick="setActiveModifier('size', 'Regular')" class="pos-key key-slate py-2 px-2 rounded-xl font-black text-xs">
+              Regular ($0.00)
+            </button>
+            <button id="mod-btn-size-Large" onclick="setActiveModifier('size', 'Large')" class="pos-key key-amber py-2 px-2 rounded-xl font-black text-xs">
+              Large (+$0.50)
+            </button>
+          </div>
+
+          <!-- Ice Row -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button id="mod-btn-ice-Normal Ice" onclick="setActiveModifier('ice', 'Normal Ice')" class="pos-key key-latte py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              Normal Ice
+            </button>
+            <button id="mod-btn-ice-Less Ice" onclick="setActiveModifier('ice', 'Less Ice')" class="pos-key key-latte py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              Less Ice
+            </button>
+            <button id="mod-btn-ice-No Ice" onclick="setActiveModifier('ice', 'No Ice')" class="pos-key key-latte py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              No Ice
+            </button>
+            <button id="mod-btn-ice-Hot" onclick="setActiveModifier('ice', 'Hot')" class="pos-key key-espresso py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              Hot
+            </button>
+          </div>
+
+          <!-- Sweetness Row -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button id="mod-btn-sweet-100% Sweet" onclick="setActiveModifier('sweet', '100% Sweet')" class="pos-key key-matcha py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              100% Sweet
+            </button>
+            <button id="mod-btn-sweet-70% Sweet" onclick="setActiveModifier('sweet', '70% Sweet')" class="pos-key key-matcha py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              70% Sweet
+            </button>
+            <button id="mod-btn-sweet-50% Sweet" onclick="setActiveModifier('sweet', '50% Sweet')" class="pos-key key-matcha py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              50% Sweet
+            </button>
+            <button id="mod-btn-sweet-0% Sugar" onclick="setActiveModifier('sweet', '0% Sugar')" class="pos-key key-matcha py-2 px-1 rounded-xl font-black text-[11px] sm:text-xs">
+              0% Sugar
+            </button>
+          </div>
+        </div>
+
+        <!-- One-Tap Drink Buttons Grid -->
+        <div id="drink-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ===== RIGHT PANEL (5 COLS): CURRENT ORDER, TOTALS, PAYMENT CHANNELS & ONE-TAP CHARGE ===== -->
+      <section class="lg:col-span-5 bg-[#f1f5f9] border-2 border-slate-500 rounded-2xl p-3 sm:p-4 shadow-xl space-y-3 lg:sticky lg:top-4">
+        <!-- Order Ticket Header -->
+        <div class="flex items-center justify-between gap-2 pb-2 border-b-2 border-slate-300">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-black text-base sm:text-lg text-slate-900">Current Order</h2>
+              <span id="ticket-badge" class="bg-slate-900 text-amber-300 mono text-xs font-extrabold px-2 py-0.5 rounded-md">#1001</span>
+            </div>
+            <div class="text-xs text-slate-600 font-semibold">
+              <span id="ticket-type-label">DINE-IN</span> &bull; <span id="ticket-item-count">0</span> items
+            </div>
+          </div>
+
+          <button onclick="clearOrderLines()" class="pos-key key-rose px-3 py-2 rounded-xl font-black text-xs">
+            Clear
+          </button>
+        </div>
+
+        <!-- Order Line Items -->
+        <div id="order-lines-list" class="bg-white border border-slate-300 rounded-xl min-h-[170px] max-h-[270px] overflow-y-auto divide-y divide-slate-200">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Quick Qty / Remove Bar for Selected Item -->
+        <div class="flex items-center justify-between gap-2 bg-slate-200 rounded-xl p-2">
+          <span id="selected-line-summary" class="text-xs font-extrabold text-slate-800 truncate">
+            Tap any line to adjust
+          </span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="changeSelectedQty(-1)" class="pos-key key-amber px-3 py-1.5 rounded-lg font-black text-sm">-</button>
+            <button onclick="changeSelectedQty(1)" class="pos-key key-emerald px-3 py-1.5 rounded-lg font-black text-sm">+</button>
+            <button onclick="removeSelectedLine()" class="pos-key key-rose px-2.5 py-1.5 rounded-lg font-black text-xs">Remove</button>
+          </div>
+        </div>
+
+        <!-- Dual Currency Totals Box (USD & Cambodian Riel) -->
+        <div class="bg-[#11161d] text-white rounded-xl p-3.5 space-y-1.5 shadow-inner">
+          <div class="flex items-center justify-between text-xs text-slate-300 font-semibold">
+            <span>Subtotal (USD)</span>
+            <span id="total-subtotal-usd" class="mono font-bold text-white">$0.00</span>
+          </div>
+
+          <!-- Discount Control: Percentage (%) or Fixed USD ($) + Quick Presets + Custom Value -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5 space-y-2 my-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-amber-300">Discount</span>
+              <div class="inline-flex rounded-lg overflow-hidden border border-slate-600">
+                <button type="button" id="disc-mode-pct" onclick="setDiscountMode('pct')" class="px-2.5 py-1 text-xs font-black bg-amber-400 text-slate-950">
+                  %
+                </button>
+                <button type="button" id="disc-mode-usd" onclick="setDiscountMode('usd')" class="px-2.5 py-1 text-xs font-black bg-slate-700 text-slate-200">
+                  $
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <input
+                id="discount-value-input"
+                type="number"
+                min="0"
+                step="0.1"
+                value="0"
+                oninput="handleDiscountInput(this.value)"
+                class="w-24 bg-slate-950 border border-slate-600 text-amber-300 mono font-black text-sm px-2.5 py-1.5 rounded-lg focus:outline-none focus:border-amber-400"
+              />
+              <div id="discount-presets-bar" class="flex-1 grid grid-cols-4 gap-1">
+                <!-- Rendered dynamically based on % or $ mode -->
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs font-bold text-rose-300">
+              <span>Discount Amount</span>
+              <span id="total-discount-display" class="mono">-$0.00 (0 ៛)</span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between pt-1 border-t border-slate-700">
+            <span class="font-black text-sm text-slate-200">TOTAL USD</span>
+            <span id="total-grand-usd" class="mono font-black text-2xl sm:text-3xl text-emerald-400">$0.00</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-black text-xs sm:text-sm text-amber-200">TOTAL RIEL (៛)</span>
+            <span id="total-grand-khr" class="mono font-black text-xl sm:text-2xl text-amber-300">0 ៛</span>
+          </div>
+        </div>
+
+        <!-- Payment Channel Selector -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-black uppercase tracking-wide text-slate-700">Payment Channel</div>
+          <div id="payment-channels-grid" class="grid grid-cols-3 gap-1.5">
+            <button data-channel="CASH" onclick="selectChannel('CASH')" class="channel-btn pos-key key-emerald py-2.5 px-2 rounded-xl font-black text-xs sm:text-sm">CASH</button>
+            <button data-channel="ABA PAY" onclick="selectChannel('ABA PAY')" class="channel-btn pos-key key-blue py-2.5 px-2 rounded-xl font-black text-xs sm:text-sm">ABA PAY</button>
+            <button data-channel="ACLEDA" onclick="selectChannel('ACLEDA')" class="channel-btn pos-key key-amber py-2.5 px-2 rounded-xl font-black text-xs sm:text-sm">ACLEDA</button>
+            <button data-channel="AMK" onclick="selectChannel('AMK')" class="channel-btn pos-key key-violet py-2.5 px-2 rounded-xl font-black text-xs sm:text-sm">AMK</button>
+            <button data-channel="PRASAC" onclick="selectChannel('PRASAC')" class="channel-btn pos-key key-espresso py-2.5 px-2 rounded-xl font-black text-xs sm:text-sm">PRASAC</button>
+            <button data-channel="CARD" onclick="selectChannel('CARD')" class="channel-btn pos-key key-dark py-2.5 px-2 rounded-xl font-black text-xs sm:text-sm">CARD</button>
+          </div>
+        </div>
+
+        <!-- Primary One-Tap Charge & Charge + Print Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button onclick="processSale(false)" class="pos-key key-emerald py-3.5 px-3 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5">
+            <span>✓</span>
+            <span>Charge</span>
+          </button>
+          <button onclick="processSale(true)" class="pos-key key-blue py-3.5 px-3 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5">
+            <span>🖨️</span>
+            <span>Charge &amp; Print</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== RECEIPT MODAL (80mm PRINT SHEET) ===== -->
+  <div id="receipt-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'receipt-modal')">
+    <div class="modal-card" style="max-width: 360px;">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-[#1f2731] text-white">
+        <h2 class="font-black text-sm tracking-wide">Receipt</h2>
+        <button onclick="closeModal('receipt-modal')" class="pos-key key-dark w-8 h-8 rounded-lg font-black text-sm">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex justify-center bg-slate-300/80">
+        <div id="receipt-print-sheet" class="bg-white text-black w-full max-w-[300px] p-4 rounded-lg shadow border border-slate-300 mono text-xs leading-relaxed">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <div class="p-3 bg-white border-t border-slate-300 grid grid-cols-2 gap-2">
+        <button onclick="window.print()" class="pos-key key-blue py-2.5 px-3 rounded-xl font-black text-sm">
+          🖨️ Print Now
+        </button>
+        <button onclick="closeModal('receipt-modal')" class="pos-key key-emerald py-2.5 px-3 rounded-xl font-black text-sm">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MANAGER MODAL ===== -->
+  <div id="manager-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'manager-modal')">
+    <div class="modal-card" style="max-width: 980px;">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-[#1f2731] text-white">
+        <h2 class="font-black text-sm tracking-wide">⚙️ Manager</h2>
+        <button onclick="closeModal('manager-modal')" class="pos-key key-dark w-8 h-8 rounded-lg font-black text-sm">✕</button>
+      </div>
+
+      <div class="flex gap-1.5 px-3 pt-2 pb-2 bg-white border-b border-slate-300">
+        <button id="manager-tab-shop" onclick="switchManagerTab('shop')" class="mgr-tab">Shop</button>
+        <button id="manager-tab-drinks" onclick="switchManagerTab('drinks')" class="mgr-tab">Drinks</button>
+        <button id="manager-tab-sales" onclick="switchManagerTab('sales')" class="mgr-tab">Sales</button>
+      </div>
+
+      <div class="overflow-y-auto flex-1">
+        <!-- TAB 1: SHOP DETAILS & LOGO UPLOAD -->
+        <div id="manager-panel-shop" class="p-4 overflow-y-auto space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white border border-slate-300 rounded-xl p-4 space-y-3">
+              <h3 class="font-black text-sm text-slate-900 border-b border-slate-200 pb-1.5">Shop Details &amp; Exchange Rate</h3>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Shop Name</label>
+                <input id="input-shop-name" type="text" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl font-bold text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Khmer Subtitle</label>
+                <input id="input-shop-sub" type="text" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl font-bold text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Phone / Location Note</label>
+                <input id="input-shop-phone" type="text" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl font-bold text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Exchange Rate ($1 = ? ៛)</label>
+                <input id="input-fx-rate" type="number" min="100" step="50" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl font-bold text-sm mono" />
+              </div>
+
+              <button onclick="saveShopSettings()" class="w-full pos-key key-emerald py-3 rounded-xl font-black text-sm">
+                Save Shop Settings
+              </button>
+            </div>
+
+            <div class="bg-white border border-slate-300 rounded-xl p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <h3 class="font-black text-sm text-slate-900 border-b border-slate-200 pb-1.5 mb-3">Logo Emblem</h3>
+                <div id="manager-logo-preview" class="bg-slate-100 border-2 border-dashed border-slate-300 rounded-xl p-4 min-h-[165px] flex items-center justify-center">
+                  <!-- Injected dynamically -->
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <button onclick="triggerQuickLogoUpload()" class="w-full pos-key key-blue py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm">
+                  📷 Upload Custom Logo Image (PNG / JPG / SVG)
+                </button>
+                <button onclick="useDefaultLogo()" class="w-full pos-key key-slate py-2 px-3 rounded-xl font-black text-xs">
+                  Use Default MAN COFFEE Emblem
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ADD / EDIT DRINKS & PRICES -->
+        <div id="manager-panel-drinks" class="hidden p-4 overflow-y-auto space-y-4">
+          <form onsubmit="handleAddDrink(event)" class="bg-white border border-slate-300 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-6 gap-2.5 items-end">
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">Code</label>
+              <input id="new-drink-code" type="text" required maxlength="5" placeholder="IA" class="w-full px-2.5 py-2 border-2 border-slate-300 rounded-xl text-xs font-black uppercase mono" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-black text-slate-700 mb-1">Drink Name (EN + Khmer)</label>
+              <input id="new-drink-name" type="text" required placeholder="Iced Latte (កាហ្វេឡាតេទឹកកក)" class="w-full px-2.5 py-2 border-2 border-slate-300 rounded-xl text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">Category</label>
+              <select id="new-drink-cat" class="w-full px-2 py-2 border-2 border-slate-300 rounded-xl text-xs font-bold bg-white">
+                <option value="COFFEE">Coffee</option>
+                <option value="MATCHA_TEA">Matcha &amp; Tea</option>
+                <option value="SODA_MILK">Soda &amp; Milk</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-700 mb-1">Price (USD)</label>
+              <input id="new-drink-price" type="number" required step="0.05" min="0" value="1.50" class="w-full px-2.5 py-2 border-2 border-slate-300 rounded-xl text-xs font-black mono" />
+            </div>
+            <button type="submit" class="pos-key key-emerald py-2.5 px-3 rounded-xl font-black text-xs">
+              + Add Drink
+            </button>
+          </form>
+
+          <div class="bg-white border border-slate-300 rounded-xl overflow-hidden">
+            <div class="bg-slate-800 text-white px-3.5 py-2 text-xs font-black flex items-center justify-between">
+              <span>Menu Items (<span id="menu-items-count">0</span>)</span>
+              <button onclick="resetDefaultMenu()" class="text-amber-300 underline font-bold">Reset Default $1.50 Menu</button>
+            </div>
+            <div id="manager-drinks-list" class="divide-y divide-slate-200 max-h-[42vh] overflow-y-auto">
+              <!-- Injected dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SALES SUMMARY, ONE-CLICK DOWNLOAD index.html & JSON BACKUP/RESTORE -->
+        <div id="manager-panel-sales" class="hidden p-4 overflow-y-auto space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900 text-white rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400 font-bold uppercase">Orders Count</div>
+              <div id="report-orders-count" class="text-2xl font-black text-sky-300 mono mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900 text-white rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400 font-bold uppercase">Total Sales (USD)</div>
+              <div id="report-total-usd" class="text-2xl font-black text-emerald-400 mono mt-0.5">$0.00</div>
+            </div>
+            <div class="bg-slate-900 text-white rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400 font-bold uppercase">Total Sales (៛)</div>
+              <div id="report-total-khr" class="text-2xl font-black text-amber-300 mono mt-0.5">0 ៛</div>
+            </div>
+          </div>
+
+          <!-- One-Click Save / Move Tools (No .txt Extension Headaches) -->
+          <div class="bg-white border border-slate-300 rounded-xl p-3.5 space-y-2">
+            <div class="text-xs font-black uppercase text-slate-800">One-Click Save &amp; Move Between Devices</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadCleanIndexHtml()" class="pos-key key-blue px-3.5 py-2.5 rounded-xl font-black text-xs">
+                ⬇️ Download index.html
+              </button>
+              <button onclick="exportBackupJson()" class="pos-key key-amber px-3.5 py-2.5 rounded-xl font-black text-xs">
+                ⬇️ Export Backup (.json)
+              </button>
+              <button onclick="document.getElementById('import-json-input').click()" class="pos-key key-matcha px-3.5 py-2.5 rounded-xl font-black text-xs">
+                ⬆️ Import Backup (.json)
+              </button>
+              <input id="import-json-input" type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+              <button onclick="clearSalesHistory()" class="pos-key key-rose px-3.5 py-2.5 rounded-xl font-black text-xs">
+                Clear Sales Log
+              </button>
+            </div>
+          </div>
+
+          <!-- Completed Orders Log -->
+          <div class="bg-white border border-slate-300 rounded-xl overflow-hidden">
+            <div class="bg-slate-800 text-white px-3.5 py-2 text-xs font-black">Recent Orders</div>
+            <div id="sales-log-rows" class="divide-y divide-slate-200 max-h-[34vh] overflow-y-auto text-xs">
+              <!-- Injected dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/manager.js"></script>
+</body>
+</html>
